@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ai Team 3D办公大楼</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(1000px 600px at 50% -10%,#2b4c8c,#0b1026 60%);color:#eef2ff;min-height:100vh}
+header{text-align:center;padding:28px 16px 6px}h1{margin:0;font-size:clamp(28px,5vw,46px)}header p{color:#b9c6ff}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
+button{border:1px solid #ffffff44;background:#ffffff18;color:#fff;padding:9px 16px;border-radius:999px;cursor:pointer;font-size:15px}
+button.active,button:hover{background:#ffd166;color:#222;font-weight:700}
+main{display:grid;grid-template-columns:1.25fr .75fr;gap:20px;max-width:1150px;margin:auto;padding:10px 18px 30px}@media(max-width:820px){main{grid-template-columns:1fr}}
+.scene{height:560px;perspective:1300px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(#ffffff10,#ffffff05);border:1px solid #ffffff22;border-radius:24px;cursor:grab;touch-action:none}
+.building{position:relative;width:340px;height:340px;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-38deg);transition:transform .6s}
+.floor{position:absolute;inset:0;border-radius:18px;border:3px solid #ffffffcc;padding:18px;cursor:pointer;transform:translateZ(var(--z));transition:all .55s;box-shadow:0 0 0 2px #0003,18px 18px 35px #0008;background-image:repeating-linear-gradient(90deg,#ffffff28 0 34px,transparent 34px 58px),repeating-linear-gradient(0deg,#ffffff1e 0 34px,transparent 34px 58px),linear-gradient(135deg,var(--c),var(--c2))}
+.floor:hover{filter:brightness(1.15)}
+.floor.dim{opacity:.28}.floor.active{transform:translateZ(calc(var(--z) + 55px));outline:5px solid #ffd166;filter:brightness(1.18)}
+.floor b{font-size:34px;text-shadow:0 2px 8px #0009}.floor span{display:block;font-size:21px;font-weight:700;text-shadow:0 2px 8px #0009}
+.people{position:absolute;left:20px;right:20px;bottom:22px;display:flex;gap:10px;flex-wrap:wrap}
+.person{width:52px;height:52px;border-radius:50%;background:#fff;color:#222;display:flex;align-items:center;justify-content:center;font-size:25px;border:3px solid #ffd166;box-shadow:0 6px 14px #0007}
+.panel{background:#ffffff12;border:1px solid #ffffff26;border-radius:24px;padding:22px}.panel h2{margin-top:0;font-size:30px}.panel li{margin:10px 0;font-size:17px}.hint{color:#b9c6ff}
+.wall{max-width:1150px;margin:0 auto 44px;padding:0 18px}.wall h2{font-size:32px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{background:linear-gradient(160deg,#fff8dc,#ffe3ec);color:#333;border-radius:8px;padding:18px;min-height:145px;box-shadow:0 10px 24px #0007;transform:rotate(-1deg)}.card:nth-child(even){transform:rotate(1.2deg);background:linear-gradient(160deg,#e3f6ff,#e8ffe9)}
+footer{text-align:center;color:#93a4d8;padding:20px}
+</style></head><body>
+<header><h1>🏢 Ai Team 3D办公大楼</h1><p>五层楼虚拟公司 · 17位AI同事 · 点击任意楼层聚焦，拖动大楼可旋转</p></header>
+<nav class="controls" id="controls"></nav>
+<main><section class="scene" id="scene" aria-label="3D五层楼大楼"><div class="building" id="building"></div></section>
+<aside class="panel" id="panel"></aside></main>
+<section class="wall"><h2>📚 学习墙</h2><div class="cards">
+<div class="card"><h3>💡 今日灵感</h3><p>把想法做成看得见的 3D 大楼。</p></div>
+<div class="card"><h3>🤖 AI 协作</h3><p>17 位同事分工合作，互相学习。</p></div>
+<div class="card"><h3>🎨 设计学习</h3><p>颜色、空间与互动，让页面活起来。</p></div>
+<div class="card"><h3>🚀 成长记录</h3><p>每一次探索，都贴到学习墙上。</p></div>
+</div></section>
+<footer>Ai Team · 五层楼虚拟公司</footer>
+<script>
+const floors=[
+{n:1,name:"接待大厅",desc:"欢迎来到 Ai Team！这里负责接待、介绍和展示。",c:"#ff8fab",c2:"#c9184a",people:[["🌸","小迎","接待"],["📣","小宣","宣传"],["🧭","小导","导览"]]},
+{n:2,name:"创意工坊",desc:"头脑风暴、设计和内容创作都在这一层。",c:"#ffb703",c2:"#fb8500",people:[["🎨","小绘","设计"],["✍️","小文","文案"],["🎬","小影","视频"],["💡","小创","创意"]]},
+{n:3,name:"研发中心",desc:"写代码、做产品、解决技术难题。",c:"#4cc9f0",c2:"#4361ee",people:[["💻","小码","开发"],["🧪","小测","测试"],["🛠️","小工","工程"],["🔐","小安","安全"]]},
+{n:4,name:"运营办公室",desc:"项目推进、数据分析和日常运营。",c:"#80ed99",c2:"#2a9d8f",people:[["📊","小数","数据"],["🗂️","小项","项目"],["🤝","小合","合作"]]},
+{n:5,name:"学习与展望层",desc:"学习墙、复盘和未来规划，站在最高层看远方。",c:"#c77dff",c2:"#7209b7",people:[["📚","小学","学习"],["🔭","小望","展望"],["🌟","小星","梦想"]]}];
+const building=document.getElementById('building'),panel=document.getElementById('panel'),controls=document.getElementById('controls');
+floors.forEach((f,i)=>{const d=document.createElement('div');d.className='floor';d.style.setProperty('--z',(i*78)+'px');d.style.setProperty('--c',f.c);d.style.setProperty('--c2',f.c2);
+d.innerHTML='<b>'+f.n+'F</b><span>'+f.name+'</span><div class="people">'+f.people.map(p=>'<div class="person" title="'+p[1]+' · '+p[2]+'">'+p[0]+'</div>').join('')+'</div>';
+d.onclick=()=>focus(i);building.appendChild(d);
+const b=document.createElement('button');b.textContent=f.n+'F '+f.name;b.onclick=()=>focus(i);controls.appendChild(b);});
+function focus(i){document.querySelectorAll('.floor').forEach((e,j)=>{e.classList.toggle('active',j===i);e.classList.toggle('dim',j!==i)});
+document.querySelectorAll('.controls button').forEach((e,j)=>e.classList.toggle('active',j===i));const f=floors[i];
+panel.innerHTML='<h2>'+f.n+'F · '+f.name+'</h2><p>'+f.desc+'</p><h3>本层 AI 同事（'+f.people.length+' 位）</h3><ul>'+f.people.map(p=>'<li>'+p[0]+' <b>'+p[1]+'</b> — '+p[2]+'</li>').join('')+'</ul><p class="hint">全楼共 17 位 AI 同事。点击其他楼层继续参观。</p>';}
+focus(0);
+let drag=false,x=0,rz=-38;const scene=document.getElementById('scene');
+scene.addEventListener('pointerdown',e=>{drag=true;x=e.clientX});addEventListener('pointerup',()=>drag=false);
+addEventListener('pointermove',e=>{if(!drag)return;rz+=(e.clientX-x)*.25;x=e.clientX;building.style.transform='rotateX(58deg) rotateZ('+rz+'deg)'});
+</script></body></html>
